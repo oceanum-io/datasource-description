@@ -72,6 +72,7 @@ FORECAST_DOMAINS = [
     ("Auckland",                  173.5, -37.5,  176.5, -35.5,  "oceanum_auckland_wave_forecast_specification"),
     # ECMWF
     ("Baltic Sea",                  9.0,  53.8,   30.3,  66.0,  "oceanum_baltic_sea_wave_forecast"),
+    ("Taiwan",                    116.5,  21.0,  123.0,  26.5,  "oceanum_taiwan_wave_forecast"),
 ]
 
 CCAM_DOMAINS = [
