@@ -522,7 +522,21 @@ details: https://datasets.oceanum.io/oceanum_[region]_wave_forecast.html
 
 **Note**: Use `.html` extension (documents are rendered to HTML for web hosting).
 
-### 6.3 Naming Conventions
+### 6.3 Write the Semantic Sidecar
+
+**Every new description needs a sidecar** for each of its main gridded datasources (at least the `_grid` datasource): `semantic/<datasource_id>.yaml`. The document tells people what the dataset is; the sidecar tells agents what they may compute with it (units, conventions, which aggregations are physically valid). The Datamesh MCP serves it to agents and refuses aggregations it forbids, such as summing Hs over time or taking an arithmetic mean of a direction. This applies to human and AI authors alike.
+
+1. Start from the closest existing sidecar in `semantic/` (`oceanum_wave_gfs_nz_grid.yaml` for a forecast, `oceanum_wave_nz_era5_v1_grid.yaml` for a hindcast).
+2. Take every value from the document's parameter tables and from live Datamesh metadata (`get_datasource_info`, or `conn.get_datasource(...)`): variable names, units (as served, e.g. `m s-1`), CF standard names, coverage and time step.
+3. Give each variable a `kind` (`state`, `direction`, `vector_component`, `static`, `mask`). Directions need `direction_convention` (`sense: from|to`, `reference: nautical|cartesian`). Depths and elevations need `vertical_datum`.
+4. Add `caveats` an agent must repeat to a user (forecast cycle, grid resolution limits, nesting boundaries, model vs observation).
+5. **Never invent a value.** If the doc and Datamesh disagree, or something is not stated anywhere, leave the field out and add a line to `todo`. Report those lines in your summary.
+6. Keep the file near 4 KB (the check fails above 6 KB): group partition families with `names: [phs0, phs1, ...]`.
+7. Run `python scripts/validate_semantic.py`. It checks the schema, that every variable name is in the document's parameter tables, and the size. CI runs the same check.
+
+See [semantic/README.md](semantic/README.md) for the schema and aggregation profiles.
+
+### 6.4 Naming Conventions
 
 **Hindcasts:**
 - **Document filename**: `oceanum_[region]_wave_hindcast.md`
@@ -579,6 +593,7 @@ Before finalising a document, verify:
 - [ ] Figure generated and displays correctly
 - [ ] README updated with new document link
 - [ ] Intake catalog `details` field updated with HTML URL
+- [ ] Semantic sidecar written for the main datasource(s) and `python scripts/validate_semantic.py` passes; any `todo` lines reported
 - [ ] Document renders correctly in Markdown preview
 
 ---

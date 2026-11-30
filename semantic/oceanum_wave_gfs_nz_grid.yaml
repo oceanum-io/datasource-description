@@ -1,0 +1,38 @@
+# Semantic sidecar. Schema: semantic/schema.json. Profiles: aggregation_profiles.yaml.
+schema_version: "1.0"
+datasource_id: oceanum_wave_gfs_nz_grid
+doc: oceanum_new_zealand_wave_forecast.md
+time_kind: forecast
+update_cadence: PT6H
+cycles_utc: [0, 6, 12, 18]
+forecast_horizon: P7D
+time_step: PT1H
+coverage:
+  bbox: [165.0, -48.0, 180.0, -34.0]
+  period: {archive: P7D}
+caveats:
+  - "Values come from one GFS forecast cycle: state the cycle time with any answer."
+  - "5 km parent grid: harbours and nearshore sites are better served by the nested domains (Auckland, Taranaki, Otago, Hawke Bay)."
+  - "Only the last 7 days of forecasts are archived; for older periods use the hindcast oceanum_wave_nz_era5_v1_grid."
+  - "Directions are nautical, the direction waves or wind come from."
+variables:
+  - {name: hs, standard_name: sea_surface_wave_significant_height, long_name: significant height of wind and swell waves, units: m, kind: state, valid_min: 0, synonyms: [Hs, swh, VHM0, Hm0, significant wave height, wave height]}
+  - {name: hsea, long_name: significant height of wind waves under 8 seconds period, units: m, kind: state, valid_min: 0, synonyms: [sea height, wind sea height]}
+  - {name: hswe, long_name: significant height of swell waves above 8 seconds period, units: m, kind: state, valid_min: 0, synonyms: [swell height]}
+  - {name: tps, standard_name: sea_surface_wave_period_at_variance_spectral_density_maximum, long_name: smooth relative peak wave period of wind and swell waves, units: s, kind: state, synonyms: [Tp, tp, peak period]}
+  - {names: [tpssea, tpsswe], long_name: smooth relative peak period of wind waves below / swell above 8 seconds period, units: s, kind: state}
+  - {name: tm01, standard_name: sea_surface_wave_mean_period_from_variance_spectral_density_first_frequency_moment, long_name: mean absolute wave period from the first frequency moment, units: s, kind: state, synonyms: [Tm01, Tm, mean period]}
+  - {name: tm02, standard_name: sea_surface_wave_mean_period_from_variance_spectral_density_second_frequency_moment, long_name: mean absolute wave period from the second frequency moment, units: s, kind: state, synonyms: [Tm02, Tz, zero-crossing period]}
+  - {name: dpm, standard_name: sea_surface_wave_from_direction_at_variance_spectral_density_maximum, long_name: mean direction at the spectral peak of wind and swell waves, units: degree, kind: direction, direction_convention: {sense: from, reference: nautical}, synonyms: [Dp, dp, peak direction, wave direction]}
+  - {names: [dpmsea, dpmswe], long_name: mean direction at the spectral peak of wind waves below / swell above 8 seconds period, units: degree, kind: direction, direction_convention: {sense: from, reference: nautical}}
+  - {names: [pdir0, pdir1, pdir2, pdir3], long_name: mean direction of watershed partitions 0 (wind sea) to 3 (tertiary swell), units: degree, kind: direction, direction_convention: {sense: from, reference: nautical}}
+  - {name: dspr, standard_name: sea_surface_wave_directional_spread, long_name: directional spreading of wind and swell waves, units: degree, kind: state, synonyms: [directional spread]}
+  - {names: [pdspr0, pdspr1, pdspr2, pdspr3], long_name: directional spreading of watershed partitions 0 to 3, units: degree, kind: state}
+  - {name: fspr, long_name: normalised width of the frequency spectrum of wind and swell waves, units: "1", kind: state}
+  - {names: [phs0, phs1, phs2, phs3], long_name: significant height of watershed partitions 0 (wind sea) to 3 (tertiary swell), units: m, kind: state, valid_min: 0}
+  - {names: [ptp0, ptp1, ptp2, ptp3], long_name: peak period of watershed partitions 0 to 3, units: s, kind: state}
+  - {names: [pwlen0, pwlen1, pwlen2, pwlen3], long_name: mean wavelength of watershed partitions 0 to 3, units: m, kind: state}
+  - {name: xwnd, standard_name: eastward_wind, long_name: eastward component of wind velocity at 10 m, units: m s-1, kind: vector_component, synonyms: [u10, uwnd]}
+  - {name: ywnd, standard_name: northward_wind, long_name: northward component of wind velocity at 10 m, units: m s-1, kind: vector_component, synonyms: [v10, vwnd]}
+  - {name: depth, standard_name: sea_floor_depth_below_sea_surface, long_name: depth below sea surface, units: m, kind: state, vertical_datum: sea_surface, synonyms: [water depth]}
+  - {name: botl, standard_name: sea_floor_depth_below_mean_sea_level, long_name: depth below mean sea level, units: m, kind: static, vertical_datum: MSL, synonyms: [bathymetry]}

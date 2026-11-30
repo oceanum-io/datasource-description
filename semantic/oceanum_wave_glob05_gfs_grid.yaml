@@ -1,0 +1,41 @@
+# Semantic sidecar. Schema: semantic/schema.json. Profiles: aggregation_profiles.yaml.
+schema_version: "1.0"
+datasource_id: oceanum_wave_glob05_gfs_grid
+doc: oceanum_global_wave_forecast.md
+time_kind: forecast
+update_cadence: PT6H
+forecast_horizon: P10D
+time_step: PT3H
+coverage:
+  bbox: [0.0, -77.5, 360.0, 77.5]
+  period: {archive: P30D}
+caveats:
+  - "Values come from one GFS forecast cycle: state the cycle time with any answer."
+  - "0.5 degree (~50 km) global grid: coastal, sheltered and island-shadowed sites are poorly resolved; prefer a regional forecast where one exists."
+  - "Partitions 0-2 only (wind sea, primary and secondary swell)."
+  - "Directions are the direction waves or wind come from."
+todo:
+  - "forecast_horizon: the doc says 10 days, but the live time axis has 57 steps of 3 h (7 days) and the record's cycle attribute is 2026-02-11. Confirm the horizon and that the datasource still updates."
+  - "cycles_utc: the doc says 6-hourly updates but not the cycle hours."
+  - "archive P30D is from the live Datamesh description; the doc does not state it."
+  - "The doc lists tp, which Datamesh does not serve for this datasource; fix the doc."
+  - "Datamesh standard_name for t02 (wind_wave mean period) and dp (peak_direction) differs from the doc's CF names used here; fix the dataset attributes."
+variables:
+  - {name: hs, standard_name: sea_surface_wave_significant_height, long_name: significant height of wind and swell waves, units: m, kind: state, valid_min: 0, synonyms: [Hs, swh, VHM0, Hm0, significant wave height, wave height]}
+  - {name: fp, long_name: peak frequency, units: s-1, kind: state, synonyms: [peak frequency]}
+  - {name: t02, standard_name: sea_surface_wave_mean_period_from_variance_spectral_density_second_frequency_moment, long_name: mean wave period Tm02, units: s, kind: state, synonyms: [Tm02, Tz, tm02, zero-crossing period]}
+  - {name: lm, long_name: mean wave length, units: m, kind: state, synonyms: [wavelength]}
+  - {name: dir, standard_name: sea_surface_wave_from_direction, long_name: mean wave direction, units: degree, kind: direction, direction_convention: {sense: from, reference: nautical}, synonyms: [Dm, mean direction]}
+  - {name: dp, standard_name: sea_surface_wave_from_direction_at_variance_spectral_density_maximum, long_name: peak wave direction, units: degree, kind: direction, direction_convention: {sense: from, reference: nautical}, synonyms: [Dp, dpm, peak direction]}
+  - {name: spr, standard_name: sea_surface_wave_directional_spread, long_name: mean directional spread, units: degree, kind: state, synonyms: [dspr, directional spread]}
+  - {names: [phs0, phs1, phs2], long_name: significant height of partitions 0 (wind sea) to 2 (secondary swell), units: m, kind: state, valid_min: 0}
+  - {names: [ptp0, ptp1, ptp2], long_name: peak period of partitions 0 to 2, units: s, kind: state}
+  - {names: [pt02c0, pt02c1, pt02c2], long_name: mean period T02 of partitions 0 to 2, units: s, kind: state}
+  - {names: [pdir0, pdir1, pdir2], long_name: mean direction of partitions 0 to 2, units: degree, kind: direction, direction_convention: {sense: from, reference: nautical}}
+  - {names: [pdp0, pdp1, pdp2], long_name: peak direction of partitions 0 to 2, units: degree, kind: direction, direction_convention: {sense: from, reference: nautical}}
+  - {names: [pws0, pws1, pws2], long_name: wind sea fraction of partitions 0 to 2, units: "1", kind: state, valid_min: 0, valid_max: 1}
+  - {name: uwnd, standard_name: eastward_wind, long_name: eastward wind component at 10 m, units: m s-1, kind: vector_component, synonyms: [u10, xwnd]}
+  - {name: vwnd, standard_name: northward_wind, long_name: northward wind component at 10 m, units: m s-1, kind: vector_component, synonyms: [v10, ywnd]}
+  - {name: ice, standard_name: sea_ice_area_fraction, long_name: sea ice concentration, units: "1", kind: state, valid_min: 0, valid_max: 1, synonyms: [sea ice]}
+  - {name: dpt, standard_name: sea_floor_depth_below_sea_surface, long_name: depth below sea surface, units: m, kind: state, vertical_datum: sea_surface, synonyms: [depth, water depth]}
+  - {name: MAPSTA, long_name: status map, units: "1", kind: mask}

@@ -1,0 +1,56 @@
+# Aggregation profiles: which reductions are physically meaningful for a
+# variable, per dimension. Every sidecar variable names one profile in `kind`
+# and may override it with its own `aggregation` block.
+#
+# This file is the single source of truth for permitted aggregations
+# (contract for oceanum-io/oceanum-mcp#43 and EIDOS EID-237). Consumers load
+# it alongside the sidecars; do not copy the rules into code.
+#
+# Dimensions: `time` (aggregation or resampling along time) and `space`
+# (aggregation over latitude/longitude or sites).
+#
+# Op vocabulary. Datamesh aggregate ops: mean, min, max, std, sum. Datamesh
+# time_resample methods map to time ops mean, nearest and linear; Datamesh
+# geofilter_interp (point/feature extraction) maps to space ops nearest and
+# linear. Ops
+# Datamesh does not run today but agents may compute or request later:
+# median, quantile, circular_mean. An op in neither list is unknown: consumers
+# must not treat it as permitted.
+schema_version: "1.0"
+ops: [mean, min, max, std, sum, median, quantile, circular_mean, nearest, linear]
+profiles:
+  state:
+    description: >-
+      Intensive state variable (wave height, period, wavelength, depth,
+      fraction). Averages and extremes are meaningful; sums are not (Hs summed
+      over time has no physical meaning).
+    time:  {allowed: [mean, min, max, std, median, quantile, nearest, linear], forbidden: [sum, circular_mean]}
+    space: {allowed: [mean, min, max, std, median, quantile, nearest, linear], forbidden: [sum, circular_mean]}
+  direction:
+    description: >-
+      Angle on a circle (degrees). An arithmetic mean of 350 and 10 gives 180
+      instead of 0, so only a circular (vector) mean is valid, and linear
+      interpolation across north is wrong. Extremes, spreads and quantiles of
+      raw angles are not meaningful.
+    time:  {allowed: [circular_mean, nearest], forbidden: [mean, min, max, std, sum, median, quantile, linear]}
+    space: {allowed: [circular_mean, nearest], forbidden: [mean, min, max, std, sum, median, quantile, linear]}
+  vector_component:
+    description: >-
+      Cartesian component of a vector (eastward/northward wind or current).
+      Component means give the vector mean; sums are not meaningful. Speed and
+      direction must be derived from the components, not averaged directly.
+    time:  {allowed: [mean, min, max, std, median, quantile, nearest, linear], forbidden: [sum, circular_mean]}
+    space: {allowed: [mean, min, max, std, median, quantile, nearest, linear], forbidden: [sum, circular_mean]}
+  static:
+    description: >-
+      Field that does not vary in time (bathymetry). Time aggregation returns
+      the field unchanged; sums are not meaningful.
+    time:  {allowed: [mean, min, max, median, quantile, nearest, linear], forbidden: [sum, std, circular_mean]}
+    space: {allowed: [mean, min, max, std, median, quantile, nearest, linear], forbidden: [sum, circular_mean]}
+  mask:
+    description: >-
+      Binary or categorical flag (land mask, status map). min/max act as
+      all/any and mean gives a fraction; sums, spreads and interpolation are
+      not meaningful.
+    time:  {allowed: [min, max, mean, nearest], forbidden: [sum, std, median, quantile, circular_mean, linear]}
+    space: {allowed: [min, max, mean, nearest], forbidden: [sum, std, median, quantile, circular_mean, linear]}

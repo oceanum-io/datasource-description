@@ -37,6 +37,7 @@ The script reads `FigureConfig` entries defined at the top of [scripts/generate_
 
 1. Add entry to [README.md](README.md) under the appropriate section
 2. Update `details` field in the relevant intake catalog(s) to `https://datasets.oceanum.io/oceanum_[region]_wave_hindcast.html` (note: `.html` extension, not `.md`)
+3. Write the semantic sidecar `semantic/<datasource_id>.yaml` and run `python scripts/validate_semantic.py` (see [instruction.md](instruction.md) Section 6.3). Never invent values: unconfirmed ones go in `todo`.
 
 ## Document Structure
 

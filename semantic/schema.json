@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datasets.oceanum.io/semantic/schema.json",
+  "title": "Oceanum datasource semantic sidecar",
+  "description": "Machine-readable meaning of one Datamesh datasource: CF names, units, conventions and permitted aggregations. One file per datasource at semantic/<datasource_id>.yaml. Keep it near 4 KB so it can be pasted whole into agent context. See semantic/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "datasource_id", "doc", "time_kind", "coverage", "variables"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "datasource_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Datamesh datasource ID. Must match the file name."
+    },
+    "doc": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+\\.md$",
+      "description": "Human-facing description in this repo whose parameter tables list every variable here."
+    },
+    "time_kind": {
+      "enum": ["forecast", "nowcast", "hindcast", "prediction", "static"],
+      "description": "forecast: issued in cycles, each with a horizon. nowcast: latest steps of successive cycles stitched into a record. hindcast: model reconstruction of the past. prediction: deterministic reconstruction for any time (e.g. harmonic tides). static: no time axis."
+    },
+    "update_cadence": {
+      "type": ["string", "null"],
+      "pattern": "^P(?!$)(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+S)?)?$",
+      "description": "ISO 8601 duration between updates (PT6H), or null if the datasource does not update or the cadence is unconfirmed (then say so in todo)."
+    },
+    "cycles_utc": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 0, "maximum": 23},
+      "uniqueItems": true,
+      "description": "Forecast cycle hours (UTC)."
+    },
+    "forecast_horizon": {
+      "type": "string",
+      "pattern": "^P(?!$)(\\d+D)?(T(?=\\d)(\\d+H)?)?$",
+      "description": "ISO 8601 duration from cycle time to the last forecast step."
+    },
+    "time_step": {
+      "type": "string",
+      "pattern": "^P(?!$)(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?)?$",
+      "description": "Native output interval (PT1H, PT3H)."
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bbox"],
+      "properties": {
+        "bbox": {
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[west, south, east, north] in degrees. Longitudes may be 0-360."
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "start": {"type": ["string", "null"], "format": "date"},
+            "end": {"type": ["string", "null"], "format": "date", "description": "null = still updating, or open-ended."},
+            "archive": {"type": "string", "description": "ISO 8601 duration of a rolling archive (forecasts)."}
+          }
+        }
+      }
+    },
+    "caveats": {
+      "type": "array",
+      "items": {"type": "string", "maxLength": 300},
+      "description": "Short notes an agent must surface with answers from this datasource."
+    },
+    "todo": {
+      "type": "array",
+      "items": {"type": "string", "maxLength": 300},
+      "description": "Values that could not be confirmed from the docs or live Datamesh metadata. For maintainers; never filled with guesses."
+    },
+    "variables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/variable"}
+    }
+  },
+  "$defs": {
+    "op": {"enum": ["mean", "min", "max", "std", "sum", "median", "quantile", "circular_mean", "nearest", "linear"]},
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowed": {"type": "array", "items": {"$ref": "#/$defs/op"}, "uniqueItems": true},
+        "forbidden": {"type": "array", "items": {"$ref": "#/$defs/op"}, "uniqueItems": true}
+      }
+    },
+    "variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["long_name", "units", "kind"],
+      "oneOf": [{"required": ["name"]}, {"required": ["names"]}],
+      "properties": {
+        "name": {"type": "string", "description": "Datamesh variable name."},
+        "names": {
+          "type": "array",
+          "items": {"type": "string"},
+          "minItems": 2,
+          "uniqueItems": true,
+          "description": "A family of variables sharing every field below (e.g. partitions phs0..phs3). Members have different CF names, so a family carries no standard_name."
+        },
+        "standard_name": {"type": "string", "pattern": "^[a-z0-9_]+$", "description": "CF standard name. Omit rather than guess."},
+        "long_name": {"type": "string"},
+        "units": {"type": "string", "minLength": 1, "description": "UDUNITS string as served by Datamesh (m, s, degree, m s-1, 1)."},
+        "valid_min": {"type": "number"},
+        "valid_max": {"type": "number"},
+        "synonyms": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "kind": {"enum": ["state", "direction", "vector_component", "static", "mask"], "description": "Aggregation profile in semantic/aggregation_profiles.yaml."},
+        "direction_convention": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sense", "reference"],
+          "properties": {
+            "sense": {"enum": ["from", "to"]},
+            "reference": {"enum": ["nautical", "cartesian"], "description": "nautical: degrees clockwise from true north. cartesian: degrees counter-clockwise from east."}
+          }
+        },
+        "vertical_datum": {"type": "string", "description": "MSL, LAT, sea_surface (instantaneous), ..."},
+        "aggregation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Overrides the profile for this variable, per dimension.",
+          "properties": {"time": {"$ref": "#/$defs/rule"}, "space": {"$ref": "#/$defs/rule"}}
+        }
+      },
+      "if": {"properties": {"kind": {"const": "direction"}}},
+      "then": {"required": ["direction_convention"]}
+    }
+  }
+}

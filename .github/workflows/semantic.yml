@@ -1,0 +1,24 @@
+name: Validate semantic sidecars
+
+# Runs on every push and PR that touches a sidecar, the schema, the validator
+# or a description doc (variable names are checked against the docs' tables).
+on:
+  push:
+    paths: ["semantic/**", "scripts/validate_semantic.py", "scripts/test_validate_semantic.py", "*.md", ".github/workflows/semantic.yml"]
+  pull_request:
+    paths: ["semantic/**", "scripts/validate_semantic.py", "scripts/test_validate_semantic.py", "*.md", ".github/workflows/semantic.yml"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install "jsonschema>=4.18" "pyyaml>=6" "pytest>=8"
+      - name: Validate sidecars
+        run: python scripts/validate_semantic.py
+      - name: Test the validator
+        run: python -m pytest -q scripts/test_validate_semantic.py
