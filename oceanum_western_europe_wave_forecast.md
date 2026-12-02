@@ -13,7 +13,7 @@ title: Oceanum Western Europe Wave Forecast
 | | |
 |---|---|
 | **Model** | SWAN 41.31 |
-| **Forecast horizon** | 7 days |
+| **Forecast horizon** | 10 days |
 | **Spatial resolution** | 0.05 degree (~5 km) |
 | **Temporal resolution** | 1 hourly |
 | **Region** | 11W - 13E, 48.5N - 61N |
@@ -24,7 +24,7 @@ title: Oceanum Western Europe Wave Forecast
 
 ## Dataset description
 
-The Western Europe wave forecast dataset provides operational wave predictions across the North Sea, Irish Sea, English Channel, and adjacent Atlantic coastal waters (Figure 1). The domain encompasses the coastal waters of the United Kingdom, Ireland, France, Belgium, Netherlands, Germany, Denmark, and Norway. Wave forecasts are produced using the SWAN (Simulating WAves Nearshore) third-generation spectral wave model, with a 7-day forecast horizon updated multiple times daily.
+The Western Europe wave forecast dataset provides operational wave predictions across the North Sea, Irish Sea, English Channel, and adjacent Atlantic coastal waters (Figure 1). The domain encompasses the coastal waters of the United Kingdom, Ireland, France, Belgium, Netherlands, Germany, Denmark, and Norway. Wave forecasts are produced using the SWAN (Simulating WAves Nearshore) third-generation spectral wave model, with a 10-day forecast horizon updated multiple times daily.
 
 Two forcing configurations are available: <a href="https://www.ncep.noaa.gov/products/gfs/" target="_blank">NOAA GFS</a> winds with forecasts updated every 6 hours (00, 06, 12, 18 UTC), and <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank">ECMWF IFS Open Data</a> winds with forecasts updated every 12 hours (00, 12 UTC). Spectral boundary conditions are supplied by the Oceanum Global WW3 wave model forced with the respective wind source. Tidal currents are prescribed from Oceanum's Western Europe tidal constituents, enabling accurate representation of wave-current interactions in the North Sea and English Channel. Bathymetry is derived from the <a href="https://www.gebco.net/data_and_products/gridded_bathymetry_data/" target="_blank">GEBCO 2023</a> global bathymetric grid.
 
@@ -55,7 +55,7 @@ The wave model physics and calibration have been validated against satellite alt
 | **Access** | <a href="https://ui.datamesh.oceanum.io/" target="_blank">Oceanum Datamesh</a> |
 | **Source** | <a href="https://swanmodel.sourceforge.io/" target="_blank">SWAN 41.31A</a> |
 | **Source terms** | <a href="https://journals.ametsoc.org/view/journals/atot/29/9/jtech-d-11-00092_1.xml" target="_blank">ST6</a> |
-| **Forecast horizon** | 7 days |
+| **Forecast horizon** | 10 days |
 | **Update frequency** | 6-hourly (GFS) / 12-hourly (ECMWF) |
 | **Archive period** | 7 days |
 | **Temporal resolution** | 1 hourly |

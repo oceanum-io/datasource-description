@@ -13,7 +13,7 @@ title: Oceanum Baltic Sea ECMWF Wave Forecast
 | | |
 |---|---|
 | **Model** | SWAN 41.31 |
-| **Forecast horizon** | 7 days |
+| **Forecast horizon** | 10 days |
 | **Spatial resolution** | 0.05 degree (~5 km) |
 | **Temporal resolution** | 1 hourly |
 | **Region** | 9E - 30.3E, 53.8N - 66N |
@@ -24,7 +24,7 @@ title: Oceanum Baltic Sea ECMWF Wave Forecast
 
 ## Dataset description
 
-The Baltic Sea wave forecast dataset provides operational wave predictions across the entire Baltic Sea basin, including the Gulf of Bothnia, Gulf of Finland, Gulf of Riga, and the Danish Straits (Figure 1). The domain encompasses the coastal waters of Sweden, Finland, Estonia, Latvia, Lithuania, Poland, Germany, and Denmark. Wave forecasts are produced using the SWAN (Simulating WAves Nearshore) third-generation spectral wave model, with a 7-day forecast horizon updated every 12 hours (00, 12 UTC).
+The Baltic Sea wave forecast dataset provides operational wave predictions across the entire Baltic Sea basin, including the Gulf of Bothnia, Gulf of Finland, Gulf of Riga, and the Danish Straits (Figure 1). The domain encompasses the coastal waters of Sweden, Finland, Estonia, Latvia, Lithuania, Poland, Germany, and Denmark. Wave forecasts are produced using the SWAN (Simulating WAves Nearshore) third-generation spectral wave model, with a 10-day forecast horizon updated every 12 hours (00, 12 UTC).
 
 Wind forcing is provided by <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank">ECMWF IFS Open Data</a> global atmospheric model. Sea ice concentration is prescribed from GFS to account for wave attenuation in ice-covered regions during winter months. Spectral boundary conditions are supplied by the <a href="https://ui.datamesh.oceanum.io/datasource/oceanum_wave_ec_weuro_grid" target="_blank">Oceanum Western Europe ECMWF wave forecast</a>. Bathymetry is derived from the <a href="https://www.gebco.net/data_and_products/gridded_bathymetry_data/" target="_blank">GEBCO 2024</a> global bathymetric grid.
 
@@ -55,7 +55,7 @@ The wave model physics and calibration have been validated against satellite alt
 | **Access** | <a href="https://ui.datamesh.oceanum.io/" target="_blank">Oceanum Datamesh</a> |
 | **Source** | <a href="https://swanmodel.sourceforge.io/" target="_blank">SWAN 41.31A</a> |
 | **Source terms** | <a href="https://journals.ametsoc.org/view/journals/atot/29/9/jtech-d-11-00092_1.xml" target="_blank">ST6</a> |
-| **Forecast horizon** | 7 days |
+| **Forecast horizon** | 10 days |
 | **Update frequency** | 12-hourly (ECMWF) |
 | **Archive period** | 7 days |
 | **Temporal resolution** | 1 hourly |
